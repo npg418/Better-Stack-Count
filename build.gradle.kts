@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.moddev)
+    `maven-publish`
 }
 
 version = "${project.property("mod_version")}-${libs.versions.minecraft.get()}"
@@ -10,6 +11,8 @@ val modId = group.toString().split(".").last()
 base {
     archivesName = project.property("archives_base_name").toString()
 }
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 neoForge {
     version = libs.versions.neoforge.get()
@@ -29,115 +32,41 @@ neoForge {
     }
 }
 
-tasks.processResources {
-    with(inputs) {
-        property("version", project.version)
-        property("minecraft_version", libs.versions.minecraft.get())
-        property("neo_version", libs.versions.neoforge.get())
-        property("mod_id", modId)
-        property("mod_name", base.archivesName)
-    }
-    filteringCharset = "UTF-8"
+val generateModMetaData = tasks.register<ProcessResources>("generateModMetadata") {
+    description = "Generate mod metadata file from template"
 
-    filesMatching("neoforge.mods.toml") {
-        expand(mapOf(
-            "version" to project.version,
-            "minecraft_version" to libs.versions.minecraft.get(),
-            "neo_version" to libs.versions.neoforge.get(),
-            "mod_id" to modId,
-            "mod_name" to base.archivesName
-        ))
+    val replaceProperties = mapOf(
+        "version" to project.version,
+        "minecraft_version" to libs.versions.minecraft.get(),
+        "neo_version" to libs.versions.neoforge.get(),
+        "mod_id" to modId,
+        "mod_name" to base.archivesName.get()
+    )
+
+    inputs.properties(replaceProperties)
+    expand(replaceProperties)
+    from("src/main/templates")
+    into("build/generated/sources/modMetadata")
+}
+
+sourceSets.main.get().resources.srcDir(generateModMetaData)
+neoForge.ideSyncTask(generateModMetaData)
+
+tasks.withType<JavaCompile>().configureEach {
+    options.encoding = "UTF-8"
+}
+
+tasks.jar {
+    from("LICENCE") {
+        rename { "${it}_${base.archivesName}" }
     }
 }
 
-//repositories {
-//    // Add repositories to retrieve artifacts from in here.
-//    // You should only use this when depending on other mods because
-//    // Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
-//    // See https://docs.gradle.org/current/userguide/declaring_repositories.html
-//    // for more information about repositories.
-//    maven { url "https://maven.shedaniel.me/" }
-//    // Use a mirror for Mod Menu: the primary repository can terminate downloads early.
-//    maven {
-//        url "https://repo.stellardrift.ca/maven/internal/"
-//        content {
-//            includeModule("com.terraformersmc", "modmenu")
-//        }
-//    }
-//    maven { url "https://maven.terraformersmc.com/releases/" }
-//}
-//
-//dependencies {
-//    // To change the versions see the gradle.properties file
-//    minecraft "com.mojang:minecraft:${project.minecraft_version}"
-//    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
-//    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-//
-//    // Fabric API. This is technically optional, but you probably want it anyway.
-//    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-//
-//    modImplementation "com.terraformersmc:modmenu:${project.modmenu_version}"
-//    modApi("me.shedaniel.cloth:cloth-config-fabric:${project.clothconfig_version}") {
-//        exclude(group: "net.fabricmc.fabric-api")
-//    }
-//}
-//
-//processResources {
-//    inputs.property "version", project.version
-//    inputs.property "minecraft_version", project.minecraft_version
-//    inputs.property "loader_version", project.loader_version
-//    filteringCharset "UTF-8"
-//
-//    filesMatching("fabric.mod.json") {
-//        expand "version": project.version,
-//                "minecraft_version": project.minecraft_version,
-//                "loader_version": project.loader_version
-//    }
-//}
-//
-//def targetJavaVersion = 21
-//tasks.withType(JavaCompile).configureEach {
-//    // ensure that the encoding is set to UTF-8, no matter what the system default is
-//    // this fixes some edge cases with special characters not displaying correctly
-//    // see http://yodaconditions.net/blog/fix-for-java-file-encoding-problems-with-gradle.html
-//    // If Javadoc is generated, this must be specified in that task too.
-//    it.options.encoding = "UTF-8"
-//    if (targetJavaVersion >= 10 || JavaVersion.current().isJava10Compatible()) {
-//        it.options.release.set(targetJavaVersion)
-//    }
-//}
-//
-//java {
-//    def javaVersion = JavaVersion.toVersion(targetJavaVersion)
-//    if (JavaVersion.current() < javaVersion) {
-//        toolchain.languageVersion = JavaLanguageVersion.of(targetJavaVersion)
-//    }
-//    // Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task
-//    // if it is present.
-//    // If you remove this line, sources will not be generated.
-//    withSourcesJar()
-//}
-//
-//jar {
-//    from("LICENSE") {
-//        rename { "${it}_${project.archivesBaseName}"}
-//    }
-//}
-//
-//// configure the maven publication
-//publishing {
-//    publications {
-//        create("mavenJava", MavenPublication) {
-//            artifactId = project.archives_base_name
-//            from components.java
-//        }
-//    }
-//
-//    // See https://docs.gradle.org/current/userguide/publishing_maven.html for information on how to set up publishing.
-//    repositories {
-//        // Add repositories to publish to here.
-//        // Notice: This block does NOT have the same function as the block in the top level.
-//        // The repositories here will be used for publishing your artifact, not for
-//        // retrieving dependencies.
-//    }
-//}
+publishing {
+    publications {
+        create<MavenPublication>("mavenJava") {
+            artifactId = project.property("archives_base_name").toString()
+            from(components["java"])
+        }
+    }
+}
