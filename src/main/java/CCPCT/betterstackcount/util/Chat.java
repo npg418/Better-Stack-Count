@@ -10,7 +10,7 @@ public class Chat {
         if (ModConfig.debug.get()) {
             Minecraft client = Minecraft.getInstance();
             if (client.player != null) {
-                client.player.displayClientMessage(Component.literal("§7[Debug]§r "+message), false);
+                client.player.displayClientMessage(Component.literal("§7[Debug]§r " + message), false);
             }
         }
     }

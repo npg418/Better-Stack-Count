@@ -7,7 +7,7 @@ public class ModConfig {
         TOP_LEFT,
         TOP_RIGHT,
         BOTTOM_LEFT,
-        BOTTOM_RIGHT;
+        BOTTOM_RIGHT
     }
 
     public static final ModConfigSpec.BooleanValue enableMod;
