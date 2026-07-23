@@ -1,63 +1,93 @@
 package CCPCT.betterstackcount.config;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import net.fabricmc.loader.api.FabricLoader;
-
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import net.neoforged.neoforge.common.ModConfigSpec;
 
 public class ModConfig {
-    public boolean enableMod = true;
-    public boolean debug = false;
-
-    public int fontHeight = 100;
-    public int colour = 0xFFFFFFFF;
-    public String font = "";
-    public String position = "Bottom Right";
-    public boolean showToolDurability = false;
-    public boolean toolDurablityPercentage = false;
-
-    public boolean background=false;
-    public int bgColour = 0x50000000;
-
-
-
-
-    private static final Path CONFIG_PATH = FabricLoader.getInstance()
-            .getConfigDir().resolve("Better-Stack-Count-config.json");
-
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-
-    private static ModConfig INSTANCE;
-
-    public static ModConfig get() {
-        if (INSTANCE == null) {
-            load();
-        }
-        return INSTANCE;
+    public enum Position {
+        TOP_LEFT,
+        TOP_RIGHT,
+        BOTTOM_LEFT,
+        BOTTOM_RIGHT;
     }
 
-    public static void load() {
-        try {
-            if (Files.exists(CONFIG_PATH)) {
-                INSTANCE = GSON.fromJson(Files.newBufferedReader(CONFIG_PATH), ModConfig.class);
-            } else {
-                INSTANCE = new ModConfig();
-                save();
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
-            INSTANCE = new ModConfig();
+    public static final ModConfigSpec.BooleanValue enableMod;
+    public static final ModConfigSpec.BooleanValue debug;
+
+    public static final ModConfigSpec.IntValue fontHeight;
+    public static final ModConfigSpec.ConfigValue<String> colour;
+    public static final ModConfigSpec.ConfigValue<String> font;
+    public static final ModConfigSpec.EnumValue<Position> position;
+    public static final ModConfigSpec.BooleanValue showToolDurability;
+    public static final ModConfigSpec.BooleanValue toolDurabilityPercentage;
+
+    public static final ModConfigSpec.BooleanValue background;
+    public static final ModConfigSpec.ConfigValue<String> bgColour;
+
+    public static final ModConfigSpec SPEC;
+
+    static {
+        ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
+
+        builder.translation("betterstackcount.config.category.general")
+                .push("general");
+        {
+            enableMod = builder
+                    .comment("false to disable mod")
+                    .translation("betterstackcount.config.general.enable_mod")
+                    .define("enableMod", true);
+            debug = builder
+                    .comment("get debug chat for dev. Not recommended for normal use")
+                    .translation("betterstackcount.config.general.debug")
+                    .define("debug", false);
         }
+        builder.pop();
+
+        builder.translation("betterstackcount.config.category.screen")
+                .push("screen");
+        {
+            fontHeight = builder
+                    .comment("% of original size. 100=original, 0 to disable showing count")
+                    .translation("betterstackcount.config.screen.font_height")
+                    .defineInRange("fontHeight", 100, 0, 100);
+            colour = builder
+                    .comment("both ARGB and RGB acceptable")
+                    .translation("betterstackcount.config.screen.colour")
+                    .define("colour", "#FFFFFFFF", obj -> obj instanceof String s && isValidHexColour(s));
+            font = builder
+                    .comment("Use a font (.ttf) from texture pack.\nLeave empty to disable")
+                    .define("font", "");
+            position = builder
+                    .comment("Select one option\n(Bottom Right is default)")
+                    .defineEnum("position", Position.BOTTOM_RIGHT);
+            showToolDurability = builder
+                    .comment("when tools/ armour has stack count 1 and durability\ntoggle this to show its durability")
+                    .define("showToolDurability", false);
+            toolDurabilityPercentage = builder
+                    .comment("if enabled, stackcount will show percentage of item instead of the actual durability")
+                    .define("toolDurabilityPercentage", false);
+            background = builder
+                    .define("background", false);
+            bgColour = builder
+                    .comment("both ARGB and RGB acceptable")
+                    .define("bgColour", "#50000000", obj -> obj instanceof String s && isValidHexColour(s));
+        }
+        builder.pop();
+
+        SPEC = builder.build();
     }
 
-    public static void save() {
-        try {
-            Files.writeString(CONFIG_PATH, GSON.toJson(get()));
-        } catch (IOException e) {
-            e.printStackTrace();
+    private static boolean isValidHexColour(String s) {
+        return s.matches("#[0-9a-fA-F]{6}") || s.matches("#[0-9a-fA-F]{8}");
+    }
+
+    public static int hexColour2Int(String s) {
+        if (!isValidHexColour(s))
+            throw new IllegalArgumentException("String \"" + s + "\" is not valid hex colour");
+
+        String colorStr = s.substring(1);
+        if (colorStr.length() == 6) {
+            return 0xFF000000 | Integer.parseUnsignedInt(colorStr);
         }
+        return Integer.parseUnsignedInt(colorStr);
     }
 }

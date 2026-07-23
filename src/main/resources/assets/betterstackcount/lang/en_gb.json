@@ -1,0 +1,14 @@
+{
+  "betterstackcount.config.category.general": "General",
+  "betterstackcount.config.general.enable_mod": "Enable Mod",
+  "betterstackcount.config.general.debug": "Debug",
+  "betterstackcount.config.category.screen": "Stack Count Text",
+  "betterstackcount.config.screen.font_height": "Font Size %",
+  "betterstackcount.config.screen.colour": "Font Colour",
+  "betterstackcount.config.screen.font": "Font",
+  "betterstackcount.config.screen.position": "Position of Stack count",
+  "betterstackcount.config.screen.show_tool_durability": "Show Tool Durability",
+  "betterstackcount.config.screen.tool_durability_percentage": "Tool Durability as percentage",
+  "betterstackcount.config.screen.background": "Background for stack count",
+  "betterstackcount.config.screen.bg_colour": "Background Colour"
+}

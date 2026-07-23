@@ -1,7 +1,6 @@
 package CCPCT.betterstackcount.mixin;
 
 import CCPCT.betterstackcount.config.ModConfig;
-import CCPCT.betterstackcount.util.Chat;
 import me.shedaniel.cloth.clothconfig.shadowed.blue.endless.jankson.annotation.Nullable;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
@@ -41,7 +40,7 @@ public abstract class DrawStack {
         String string;
         if (stack.getCount()==1){
             int durability = stack.getMaxDamage()-stack.getDamage();
-            if (ModConfig.get().toolDurablityPercentage) string = 100 * durability / stack.getMaxDamage() + "%";
+            if (ModConfig.get().toolDurabilityPercentage) string = 100 * durability / stack.getMaxDamage() + "%";
 
             else {
                 string = switch ((int) Math.floor(Math.log10(durability))) {

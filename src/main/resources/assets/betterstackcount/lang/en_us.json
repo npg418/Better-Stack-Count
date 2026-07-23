@@ -1,0 +1,22 @@
+{
+  "betterstackcount.config.category.general": "General",
+  "betterstackcount.config.general.enable_mod": "Enable Mod",
+  "betterstackcount.config.general.debug": "Debug",
+  "betterstackcount.config.general.debug.tooltip": "get debug chat for dev. Not recommended for normal use",
+  "betterstackcount.config.category.screen": "Stack Count Text",
+  "betterstackcount.config.screen.font_height": "Font Size %",
+  "betterstackcount.config.screen.font_height.tooltip": "% of original size. 100=original, 0 to disable showing count",
+  "betterstackcount.config.screen.colour": "Font Color",
+  "betterstackcount.config.screen.colour.tooltip": "both ARGB and RGB acceptable",
+  "betterstackcount.config.screen.font": "Font",
+  "betterstackcount.config.screen.font.tooltip": "Use a font (.ttf) from texture pack.\nLeave empty to disable",
+  "betterstackcount.config.screen.position": "Position of Stack count",
+  "betterstackcount.config.screen.position.tooltip": "Select one option\n(Bottom Right is default)",
+  "betterstackcount.config.screen.show_tool_durability": "Show Tool Durability",
+  "betterstackcount.config.screen.show_tool_durability.tooltip": "when tools/ armor has stack count 1 and durability\ntoggle this to show its durability",
+  "betterstackcount.config.screen.tool_durability_percentage": "Tool Durability as percentage",
+  "betterstackcount.config.screen.tool_durability_percentage.tooltip": "if enabled, stackcount will show percentage of item instead of the actual durability",
+  "betterstackcount.config.screen.background": "Background for stack count",
+  "betterstackcount.config.screen.bg_colour": "Background Color",
+  "betterstackcount.config.screen.bg_colour.tooltip": "both ARGB and RGB acceptable"
+}
