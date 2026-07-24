@@ -34,7 +34,7 @@ public abstract class DrawStack {
         if (ModConfig.fontHeight.get() <= 5 || // font too small
                 !(stack.getCount() == 1 && stack.getMaxDamage() > 0 && ModConfig.showToolDurability.get() && stack.getDamageValue() != 0) && // tool/armour
                         (stack.getCount() <= 1 && stackCountText == null)) { // no getCount available
-            ci.cancel();
+//            ci.cancel();
             return;
         }
 
@@ -62,12 +62,11 @@ public abstract class DrawStack {
             y += 18 - font.lineHeight * ModConfig.fontHeight.get() / 100;
         }
 
-        this.pose.translate(x, y, 0);
+        this.pose.translate(x, y, 200);
         this.pose.scale(ModConfig.fontHeight.get() / 100f, ModConfig.fontHeight.get() / 100f, 1);
 
         if (ModConfig.background.get()) {
             this.fill(-1, -1, font.width(string), font.lineHeight - 1, ModConfig.hexColour2Int(ModConfig.bgColour.get()));
-            this.pose.translate(0, 0, 0);
         }
 
         this.drawString(font, string, 0, 0, ModConfig.hexColour2Int(ModConfig.colour.get()), !ModConfig.background.get());
