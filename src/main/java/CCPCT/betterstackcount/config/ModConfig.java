@@ -55,20 +55,26 @@ public class ModConfig {
                     .define("colour", "#FFFFFFFF", obj -> obj instanceof String s && isValidHexColour(s));
             font = builder
                     .comment("Use a font (.ttf) from texture pack.\nLeave empty to disable")
+                    .translation("betterstackcount.config.screen.font")
                     .define("font", "");
             position = builder
                     .comment("Select one option\n(Bottom Right is default)")
+                    .translation("betterstackcount.config.screen.position")
                     .defineEnum("position", Position.BOTTOM_RIGHT);
             showToolDurability = builder
                     .comment("when tools/ armour has stack count 1 and durability\ntoggle this to show its durability")
+                    .translation("betterstackcount.config.screen.show_tool_durability")
                     .define("showToolDurability", false);
             toolDurabilityPercentage = builder
                     .comment("if enabled, stackcount will show percentage of item instead of the actual durability")
+                    .translation("betterstackcount.config.screen.tool_durability_percentage")
                     .define("toolDurabilityPercentage", false);
             background = builder
+                    .translation("betterstackcount.config.screen.background")
                     .define("background", false);
             bgColour = builder
                     .comment("both ARGB and RGB acceptable")
+                    .translation("betterstackcount.config.screen.bg_colour")
                     .define("bgColour", "#50000000", obj -> obj instanceof String s && isValidHexColour(s));
         }
         builder.pop();
@@ -86,8 +92,8 @@ public class ModConfig {
 
         String colorStr = s.substring(1);
         if (colorStr.length() == 6) {
-            return 0xFF000000 | Integer.parseUnsignedInt(colorStr);
+            return 0xFF000000 | Integer.parseUnsignedInt(colorStr, 16);
         }
-        return Integer.parseUnsignedInt(colorStr);
+        return Integer.parseUnsignedInt(colorStr, 16);
     }
 }
