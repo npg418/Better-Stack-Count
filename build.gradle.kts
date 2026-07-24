@@ -38,7 +38,6 @@ val generateModMetaData = tasks.register<ProcessResources>("generateModMetadata"
     val replaceProperties = mapOf(
         "version" to project.version,
         "minecraft_version" to libs.versions.minecraft.get(),
-        "neo_version" to libs.versions.neoforge.get(),
         "mod_id" to modId,
         "mod_name" to base.archivesName.get()
     )
