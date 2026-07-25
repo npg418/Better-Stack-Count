@@ -41,7 +41,7 @@ public abstract class DrawStack {
         String string;
         if (stack.getCount() == 1) {
             int durability = stack.getMaxDamage() - stack.getDamageValue();
-            if (ModConfig.toolDurabilityPercentage.get()) string = 100 * durability / stack.getMaxDamage() + "%";
+            if (ModConfig.toolDurabilityPercentage.get() && stack.getMaxDamage() != 0) string = 100 * durability / stack.getMaxDamage() + "%";
 
             else {
                 string = switch ((int) Math.floor(Math.log10(durability))) {
